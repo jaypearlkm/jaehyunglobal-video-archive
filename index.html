@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon"
         sizes="180x180"
         href="/apple-touch-icon.png?v=5">
-  
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f4efe6">
@@ -36,6 +36,7 @@
   >
 
   <style>
+
     /* =========================
        VARIABLES
     ========================= */
@@ -174,56 +175,80 @@
 
 
     /* =========================
-       FILTERS & SEARCH
+       FILTER DROPDOWN & SEARCH
     ========================= */
 
     .controls {
       padding: 20px max(22px, 5.5vw) 15px;
 
       display: flex;
-      gap: 9px;
+      gap: 12px;
       align-items: center;
-      flex-wrap: wrap;
 
       border-bottom: 1px solid var(--line);
     }
 
-    .filters {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      flex: 1;
-    }
+    .filter-select {
+      appearance: none;
+      -webkit-appearance: none;
 
-    .filter {
+      width: 210px;
+      min-height: 42px;
+      flex-shrink: 0;
+
       border: 1.4px solid var(--line);
-      background: transparent;
-      color: var(--ink);
       border-radius: 4px;
-      padding: 9px 13px;
 
-      font: 800 10px "DM Sans";
-      letter-spacing: .06em;
+      background-color: var(--paper);
+      color: var(--ink);
+
+      padding: 10px 38px 10px 13px;
+
+      font: 800 10px "DM Sans", sans-serif;
+      letter-spacing: .07em;
 
       cursor: pointer;
+
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23332b24' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+
+      transition:
+        background-color .2s,
+        border-color .2s;
     }
 
-    .filter.active,
-    .filter:hover {
-      background: var(--accent);
-      color: #fffaf2;
+    .filter-select:hover,
+    .filter-select:focus {
+      background-color: var(--white);
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .filter-select option {
+      background: var(--white);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
     }
 
     .search {
       border: 1.4px solid var(--line);
       background: #fffaf2;
-      padding: 9px 12px;
+      padding: 10px 13px;
 
+      flex: 1;
       min-width: 180px;
       max-width: 100%;
 
       font: 12px "DM Sans";
       border-radius: 3px;
+      color: var(--ink);
+    }
+
+    .search:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
 
@@ -421,7 +446,7 @@
 
       .grid {
         grid-template-columns: 1fr;
-        gap: 12px;
+        gap: 9px;
       }
 
       .top {
@@ -439,20 +464,26 @@
 
       .controls {
         padding: 16px 16px 13px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .filter-select {
+        width: 100%;
+        min-height: 44px;
       }
 
       .search {
         width: 100%;
-        flex: 1;
+        min-height: 44px;
       }
 
       .content {
         margin: 0 12px 30px;
         padding: 10px;
-      }
-
-      .grid {
-        gap: 9px;
       }
 
       .card {
@@ -561,50 +592,36 @@
 
 
   <!-- =========================
-       FILTERS
+       FILTER DROPDOWN & SEARCH
   ========================= -->
 
   <section class="controls">
 
-    <div class="filters" id="filters">
+    <select
+      class="filter-select"
+      id="filterSelect"
+      aria-label="Filter videos by category"
+    >
 
-      <button class="filter active" data-filter="ALL">
-        ALL
-      </button>
+      <option value="ALL">ALL VIDEOS</option>
 
-      <button class="filter" data-filter="OFFICIAL">
-        OFFICIAL
-      </button>
+      <option value="OFFICIAL">OFFICIAL</option>
 
-      <button class="filter" data-filter="COVER SONG">
-        COVER SONG
-      </button>
-      
-      <button class="filter" data-filter="INTERVIEW">
-        INTERVIEW
-      </button>
+      <option value="COVER SONG">COVER SONG</option>
 
-      <button class="filter" data-filter="VARIETY">
-        VARIETY
-      </button>
-      
-      <button class="filter" data-filter="FANCAM">
-        FANCAM
-      </button>
+      <option value="INTERVIEW">INTERVIEW</option>
 
-      <button class="filter" data-filter="PERFORMANCE">
-        PERFORMANCE
-      </button>
+      <option value="VARIETY">VARIETY</option>
 
-      <button class="filter" data-filter="MUSIC SHOW">
-        MUSIC SHOW
-      </button>
+      <option value="FANCAM">FANCAM</option>
 
-      <button class="filter" data-filter="SHORTS">
-        SHORTS
-      </button>
+      <option value="PERFORMANCE">PERFORMANCE</option>
 
-    </div>
+      <option value="MUSIC SHOW">MUSIC SHOW</option>
+
+      <option value="SHORTS">SHORTS</option>
+
+    </select>
 
     <input
       class="search"
@@ -670,7 +687,11 @@
     let active = "ALL";
 
     const grid = document.querySelector("#grid");
+
     const search = document.querySelector("#search");
+
+    const filterSelect =
+      document.querySelector("#filterSelect");
 
 
     // =========================
@@ -853,41 +874,18 @@
 
 
     // =========================
-    // FILTER BUTTONS
+    // FILTER DROPDOWN
     // =========================
 
-    document
-      .querySelector("#filters")
-      .addEventListener("click", e => {
+    filterSelect.addEventListener("change", () => {
 
-        const b = e.target.closest(
-          "button[data-filter]"
-        );
+      // Change active filter
+      active = filterSelect.value;
 
-        if (!b) return;
+      // Refresh videos
+      render();
 
-
-        // Change active filter
-        active = b.dataset.filter;
-
-
-        // Update active button
-        document
-          .querySelectorAll(".filter")
-          .forEach(x => {
-
-            x.classList.toggle(
-              "active",
-              x === b
-            );
-
-          });
-
-
-        // Refresh videos
-        render();
-
-      });
+    });
 
 
     // =========================
@@ -903,7 +901,15 @@
 
     fetch("./videos.json")
 
-      .then(r => r.json())
+      .then(r => {
+
+        if (!r.ok) {
+          throw new Error("Could not load videos.json");
+        }
+
+        return r.json();
+
+      })
 
       .then(data => {
 
